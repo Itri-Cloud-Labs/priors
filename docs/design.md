@@ -27,7 +27,7 @@ Plus warm grey, hairlines, and `--brand-i` for the wordmark's i.
 
 ## Type
 
-Newsreader (display and serif), Inter (text), JetBrains Mono (numbers). Themed pages bring their own: see `docs/pages-and-sharing.md`.
+Newsreader (display and serif, variable weight with the default optical size for upright text), Inter (text), JetBrains Mono (numbers). Themed pages bring their own: see `docs/pages-and-sharing.md`.
 
 ## Large screens
 

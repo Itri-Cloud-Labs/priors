@@ -43,3 +43,4 @@ logs/
 
 # the scheduled scrape job, bundled per commit (scripts/scrape/bundle.mjs)
 /.scrape-bundle/
+data/snapshots/core.br

@@ -62,6 +62,7 @@ const nextConfig: NextConfig = {
     "/og/\\[card\\]": ["./src/lib/og-fonts/*", "./public/logos/*", "./public/support/adam.jpg"],
     "/og/compare": ["./src/lib/og-fonts/*", "./public/logos/*"],
     "/labs/\\[id\\]/opengraph-image": ["./src/lib/og-fonts/*", "./public/logos/*"],
+    "/api/snapshot": ["./data/snapshots/core.br"],
     "/api/history": ["./data/snapshots/????-??-??.json.gz", "./data/snapshots/history.bin.gz"],
     "/\\[handle\\]/opengraph-image": ["./src/lib/og-fonts/*"],
   },

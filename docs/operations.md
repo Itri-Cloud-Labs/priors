@@ -25,6 +25,10 @@ Cloudflare serves static assets at their exact paths. Keep `html_handling` and `
 
 ## Checks and deploys
 
+For a cold-browser baseline, run `npm run build`, start `npx next start -H 127.0.0.1 -p 48798`, then run `OUT=/tmp/priors-perf.json node scripts/verify/performance.mjs`. Override `BASE` or `RUNS` as needed. For a paired comparison, set `BEFORE` to a second server running the original build and `BASE` to the updated server. The script alternates their order each round. Snapshot time is measured from navigation through the end of the data download. One warm-up round precedes five measured rounds. Each navigation uses a fresh desktop Chromium context. Compare medians on the same host and snapshot. Landmark time measures the first client ranking row on home and builder, the first heading elsewhere. Blocking sums main-thread task time beyond 50 ms per long task through 1.5 s after load and landmark. Sizes are encoded bodies from Resource Timing, excluding headers and opaque resources. The JSON includes individual samples and resources.
+
+For the Node snapshot endpoint, run `DATE=2026-12-10 node scripts/verify/snapshot-performance.mjs` with the original on port 48798 and the updated build on 48799. Override `BEFORE` and `BASE` to change the servers. The script checks decoded bytes and revalidation for the latest and optional dated snapshot, then times 11 alternating warm requests per build. Use identical input data.
+
 - CI has read-only repository access. Both workflows pin actions to commit hashes and leave checkout credentials out of the working tree. For action upgrades, verify the release commit in the publisher's repository and update both workflows.
 - Changes to the npm manifest or lockfile run `npm audit --package-lock-only --ignore-scripts --audit-level=high` on GitHub for production and development packages. Review the full report with `npm audit`. The Terser override keeps the Cloudflare minifier and Vite on the same patched release.
 
