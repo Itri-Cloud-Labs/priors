@@ -1,5 +1,7 @@
 # Priors
 
+This repository contains performance changes to [Adam Holter’s Priors](https://github.com/adamholter/priors). [Review the diff](https://github.com/Itri-Cloud-Labs/priors/commit/8d0306d960613d6d513acc3681a5bb386bbc7da4), [download the patch](https://github.com/Itri-Cloud-Labs/priors/commit/8d0306d960613d6d513acc3681a5bb386bbc7da4.patch), or [read the benchmark results and reproduction steps](docs/performance.md).
+
 A personal AI-model benchmark index: like Artificial Analysis, but the weights are yours. Rank a lineup of models, get benchmark weights fitted to that ranking, then explore the leaderboard, Pareto front and metric gallery. Live at <https://mypriors.com>. Signed-in users publish a customizable page at `mypriors.com/<handle>`.
 
 Stack: Next.js, React, TypeScript, Tailwind, ECharts, Convex, Clerk, Vitest, Playwright, and a `tsx` scraper pipeline.
