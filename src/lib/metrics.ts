@@ -71,7 +71,8 @@ export function modelLabel(r: RankedVariant) {
 export function metricPanels(snapshot: Snapshot, ranked: RankedVariant[], timeSource: TaskMetricSource = defaultTimeSource(snapshot), estimated: RankedVariant[] = []): MetricPanel[] {
   const at = (benchId: string, pick: (o: Observation) => number | undefined = (o) => o.value) => {
     // Keep the last reading per variant, in scrape order, just for the panels we draw.
-    const obs = new Map(observationsOf(snapshot, benchId).map(o => [o.variantId, o]));
+    const obs = new Map<string, Observation>();
+    for (const o of observationsOf(snapshot, benchId)) obs.set(o.variantId, o);
     return (rows: RankedVariant[]): MetricPoint[] =>
       rows.flatMap((r) => { const o = obs.get(r.variant.id); const x = o && pick(o); return x != null && Number.isFinite(x) && x > 0 ? [{ x, r }] : []; });
   };
@@ -109,9 +110,10 @@ export function metricPanels(snapshot: Snapshot, ranked: RankedVariant[], timeSo
     panels.push({ id: "uptime", title: "Uptime", desc: "OpenRouter provider uptime, trailing 7 days", chart: { better: "higher", points: nines, xLabel: "", xName: "Uptime (%)", formatX: (t) => `${parseFloat((100 - 10 ** -t).toFixed(3))}%`, formatValue: fmt("%"), aria: "Index score versus OpenRouter uptime", defaultKind: "bars", zoomAxis: true } });
   }
   // Model-level (no effort): one point per model, on its best-scoring ranked variant.
+  const shares = observationsOf(snapshot, "t3-usage-share");
   const usageByModel = new Map<string, number>();
   const variantModel = new Map(snapshot.variants.map((v) => [v.id, v.modelId]));
-  for (const o of observationsOf(snapshot, "t3-usage-share")) if (o.value > 0) { const m = variantModel.get(o.variantId) ?? o.variantId.split("@")[0]; usageByModel.set(m, Math.max(usageByModel.get(m) ?? 0, o.value)); }
+  for (const o of shares) if (o.value > 0) { const m = variantModel.get(o.variantId) ?? o.variantId.split("@")[0]; usageByModel.set(m, Math.max(usageByModel.get(m) ?? 0, o.value)); }
   const usage = (rows: RankedVariant[]): MetricPoint[] => {
     const best = new Map<string, RankedVariant>();
     for (const r of rows) if (usageByModel.has(r.model.id) && (!best.has(r.model.id) || r.score > best.get(r.model.id)!.score)) best.set(r.model.id, r);
@@ -119,7 +121,7 @@ export function metricPanels(snapshot: Snapshot, ranked: RankedVariant[], timeSo
   };
   if (has(usage)) {
     const pct = (x: number) => `${x >= 10 ? x.toFixed(0) : x >= 0.1 ? x.toFixed(1) : x.toFixed(2)}%`;
-    const window = observationsOf(snapshot, "t3-usage-share")[0]?.details?.window;
+    const window = shares[0]?.details?.window;
     panels.push({ id: "usage", title: "Usage", desc: `share of turns sent in T3 Code${typeof window === "string" ? `, ${window}` : ""} · T3 Code's telemetry`, chart: { better: "higher", points: usage, xLabel: "%", xName: "Share of T3 Code turns (%)", scale: "log", formatX: pct, formatValue: pct, aria: "Index score versus T3 Code usage share", defaultKind: "bars" } });
   }
   return panels;

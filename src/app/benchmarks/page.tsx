@@ -24,11 +24,11 @@ export default async function Page() {
     const community = benchmarkCommunity(starIds(snapshot));
     let rows = directories.get(snapshot);
     if (!rows) {
-      rows = directoryItems(snapshot, new Map(benchmarkQuality(snapshot).map(q => [q.id, q])), { stars: {}, uses: new Map() });
+      rows = directoryItems(snapshot, new Map(benchmarkQuality(snapshot).map((q) => [q.id, q])), { stars: {}, uses: new Map() });
       directories.set(snapshot, rows);
     }
     const { stars, uses } = await community;
-    return rows.map(row => ({ ...row, stars: stars[row.id] ?? 0, uses: uses.get(row.id) ?? 0 }));
+    return rows.map((row) => ({ ...row, stars: stars[row.id] ?? 0, uses: uses.get(row.id) ?? 0 }));
   });
   return (
     <main className="min-h-screen">

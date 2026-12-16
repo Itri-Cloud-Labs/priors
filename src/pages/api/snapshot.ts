@@ -7,6 +7,7 @@ import type { ReadableStream } from "node:stream/web";
 import { loadSnapshot } from "@/data/load";
 import { clientSnapshot } from "@/data/client-snapshot";
 import { packedResponse } from "@/data/packed-core";
+import { matchesETag } from "@/lib/etag";
 import { DATA_TAG_HEADER } from "@/lib/data-cache-tag";
 
 export const config = { api: { bodyParser: false, responseLimit: false } };
@@ -14,7 +15,7 @@ const run = promisify(execFile);
 const state = globalThis as typeof globalThis & { priorsRefresh?: Promise<void> };
 const localRefresh = process.env.NODE_ENV === "development" && !process.env.VERCEL;
 
-async function GET(req: Request) {
+export async function GET(req: Request) {
   const url = new URL(req.url);
   const view = url.searchParams.get("view");
   const date = url.searchParams.get("date") ?? undefined;
@@ -30,7 +31,7 @@ async function GET(req: Request) {
     // The same data as last time costs a returning visitor nothing but this answer.
     const etag = `"${snapshot.generatedAt}${packed ? "-p2" : ""}"`;
     if (packed) return packedResponse(req, snapshot, new Headers({ ETag: etag, "Cache-Control": cache, ...DATA_TAG_HEADER }));
-    if (req.headers.get("if-none-match") === etag) return new Response(null, { status: 304, headers: { ETag: etag, "Cache-Control": cache, ...DATA_TAG_HEADER } });
+    if (matchesETag(req, etag)) return new Response(null, { status: 304, headers: { ETag: etag, "Cache-Control": cache, ...DATA_TAG_HEADER } });
     return Response.json({ snapshot: clientSnapshot(snapshot) }, { headers: { ETag: etag, "Cache-Control": cache, ...DATA_TAG_HEADER } });
   }
   return Response.json({ snapshot, refreshing: !!state.priorsRefresh, canRefresh: localRefresh }, { headers: { "Cache-Control": "no-store" } });

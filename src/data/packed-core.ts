@@ -1,3 +1,4 @@
+import { matchesETag } from "@/lib/etag";
 import Negotiator from "negotiator";
 import { promisify } from "node:util";
 import { brotliCompress, constants, gzip } from "node:zlib";
@@ -33,8 +34,7 @@ export async function packedResponse(req: Request, snapshot: Snapshot, headers: 
   if (!encoding) return new Response(null, { status: 406, headers: { Vary: "Accept-Encoding" } });
   const tag = headers.get("ETag")!;
   headers.set("ETag", "W/" + tag);
-  if (req.headers.get("if-none-match")?.split(",").some(t => t.trim().replace(/^W\//, "") === tag || t.trim() === "*"))
-    return new Response(null, { status: 304, headers });
+  if (matchesETag(req, tag)) return new Response(null, { status: 304, headers });
 
   let entry = bodies.get(snapshot);
   if (!entry) { entry = {}; bodies.set(snapshot, entry); }
